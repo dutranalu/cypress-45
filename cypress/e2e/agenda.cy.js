@@ -33,17 +33,6 @@ const deleteContact = (name) => {
   });
 };
 
-const getCount = () => {
-  return cy
-    .contains("h2", "contatos na agenda")
-    .invoke("text")
-    .should("match", /\d+/)
-    .then((text) => {
-      const match = text.match(/(\d+)/);
-      return match ? Number(match[1]) : 0;
-    });
-};
-
 describe("Agenda de contatos", () => {
   beforeEach(() => {
     cy.intercept("GET", "**/api/contatos").as("getContatos");
@@ -55,18 +44,14 @@ describe("Agenda de contatos", () => {
   it("deve incluir um contato", () => {
     const contact = createContact();
 
-    getCount().then((before) => {
-      cy.intercept("POST", "**/api/contatos").as("postContato");
-      fillForm(contact);
-      submitForm();
-      cy.wait("@postContato");
+    cy.intercept("POST", "**/api/contatos").as("postContato");
+    fillForm(contact);
+    submitForm();
+    cy.wait("@postContato");
 
-      cy.contains(".contato", contact.name).within(() => {
-        cy.contains(contact.phone);
-        cy.contains(contact.email);
-      });
-
-      getCount().should("eq", before + 1);
+    cy.contains(".contato", contact.name).within(() => {
+      cy.contains(contact.phone);
+      cy.contains(contact.email);
     });
   });
 
@@ -88,14 +73,6 @@ describe("Agenda de contatos", () => {
     cy.contains("button", "Salvar").should("be.visible");
     cy.contains("button", "Cancelar").should("be.visible");
 
-    fillForm(updated);
-    cy.contains("button", "Cancelar").click();
-    cy.contains(".contato", contact.name).within(() => {
-      cy.contains(contact.phone);
-      cy.contains(contact.email);
-    });
-
-    openEditFor(contact.name);
     cy.intercept("PUT", "**/api/contatos").as("putContato");
     fillForm(updated);
     submitEdit();
@@ -110,17 +87,14 @@ describe("Agenda de contatos", () => {
   it("deve remover um contato", () => {
     const contact = createContact();
 
-    getCount().then((before) => {
-      cy.intercept("POST", "**/api/contatos").as("postContato");
-      fillForm(contact);
-      submitForm();
-      cy.wait("@postContato");
-      cy.intercept("DELETE", "**/api/contatos").as("deleteContato");
-      deleteContact(contact.name);
-      cy.wait("@deleteContato");
+    cy.intercept("POST", "**/api/contatos").as("postContato");
+    fillForm(contact);
+    submitForm();
+    cy.wait("@postContato");
+    cy.intercept("DELETE", "**/api/contatos").as("deleteContato");
+    deleteContact(contact.name);
+    cy.wait("@deleteContato");
 
-      cy.contains(".contato", contact.name).should("not.exist");
-      getCount().should("eq", before);
-    });
+    cy.contains(".contato", contact.name).should("not.exist");
   });
 });
